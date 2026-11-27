@@ -56,6 +56,10 @@ function sameCards(cards, ids) {
   return cards.length === ids.length && cards.every(card => ids.includes(card.id));
 }
 
+function takesSevenOfDiamonds(card, taken) {
+  return Boolean(taken?.length && (card.id === "7♦" || taken.some(item => item.id === "7♦")));
+}
+
 function tally(round) {
   const counts = round.piles.map(pile => ({
     cards: pile.length,
@@ -162,6 +166,7 @@ if (typeof document !== "undefined") {
     document.querySelectorAll("[data-fr-title]").forEach(element => { element.title = element.dataset.frTitle; });
   }
   let onlineTable, latestOnlineTable, replayingOnline = false;
+  const previousOnlineSpecial = new Set();
   const rankNames = french ? { A: "As", Q: "Dame", J: "Valet", K: "Roi" } : { A: "Ace", Q: "Queen", J: "Jack", K: "King" };
   const suitNames = french ? { "♠": "pique", "♥": "cœur", "♦": "carreau", "♣": "trèfle" } : suits;
   const computerName = t("Computer", "L’ordinateur");
@@ -730,10 +735,10 @@ if (typeof document !== "undefined") {
     speakTunisian(text, winner);
   }
 
-  function celebrate(player, hayya, sweep, savage) {
+  function celebrate(player, hayya, sweep, savage, actorName) {
     const event = hayya && sweep ? "7ayya ♦ + Chkobba!" : sweep ? "Chkobba!" : "7ayya ♦";
     const text = hayya && sweep ? "حيّة وشكبّة!" : sweep ? "شكبّة! الطاولة تفرغت!" : "هاذي الحيّة!";
-    const who = player === 0 ? playerName : computerName;
+    const who = player === 0 ? playerName : actorName ?? computerName;
     const verb = player === 0 ? " avez" : " a";
     const detail = who + (hayya && sweep ? t(" captured 7♦ and cleared the table", verb + " pris le 7♦ et vidé la table")
       : sweep ? t(" cleared the table", verb + " vidé la table") : t(" captured the seven of diamonds", verb + " pris le sept de carreau"));
@@ -811,7 +816,7 @@ if (typeof document !== "undefined") {
     const verb = player === 0 ? " avez" : " a";
     const action = move.chosen ? t(" took ", verb + " pris ") + move.chosen.map(item => item.id).join(" + ") + t(" with ", " avec ")
       : t(" played ", verb + " joué ");
-    const hayya = Boolean(move.chosen && [move.card, ...move.chosen].some(item => item.id === "7♦"));
+    const hayya = takesSevenOfDiamonds(move.card, move.chosen);
     const special = hayya || move.sweep;
     const savage = special && previousSpecial[player];
     previousSpecial[player] = special;
@@ -957,14 +962,21 @@ if (typeof document !== "undefined") {
     return deckCards.find(card => card.value === rank && card.suit === suit);
   }
 
+  function onlineSweep(entry) {
+    return entry.chkobba.sweep ?? entry.text.endsWith(" scores Chkobba!");
+  }
+
   function describeOnlineMove(entry, room) {
     const player = room.players.find(player => player.id === entry.playerId);
     const name = player?.name ?? t("Player", "Joueur");
     if (!entry.chkobba) return t(entry.text, `${name} a joué.`);
     const { card, taken } = entry.chkobba;
-    const played = onlineCard(card).id;
-    const captured = taken.map(item => onlineCard(item).id).join(" + ");
-    return name + t(" played ", " a joué ") + played + (captured ? t(" · captured ", " · a pris ") + captured : "");
+    const played = onlineCard(card);
+    const captured = taken.map(onlineCard);
+    const description = name + t(" played ", " a joué ") + played.id;
+    const capture = captured.length ? t("captured ", "a pris ") + captured.map(item => item.id).join(" + ") : "";
+    return [description, capture, takesSevenOfDiamonds(played, captured) && "7ayya", onlineSweep(entry) && "Chkobba!"]
+      .filter(Boolean).join(" · ");
   }
 
   function isOnlineRematch(previous, next) {
@@ -994,6 +1006,18 @@ if (typeof document !== "undefined") {
       if (isOwnMove) round.hands[0] = round.hands[0].filter(item => item !== card);
       round.table = taken.length ? round.table.filter(item => !taken.includes(item)) : [...round.table, card];
       log = [describeOnlineMove(entry, next.room), ...log].slice(0, 3);
+      const hayya = takesSevenOfDiamonds(card, taken);
+      const sweep = onlineSweep(entry);
+      if (!hayya && !sweep) {
+        previousOnlineSpecial.delete(actorId);
+        continue;
+      }
+      render();
+      playRecording(cheerRecording, .08, 2.7, { level: .32, fade: .3 });
+      celebrate(isOwnMove ? 0 : 1, hayya, sweep, previousOnlineSpecial.has(actorId), actor.name);
+      previousOnlineSpecial.add(actorId);
+      // Give the celebration a beat before a queued play replaces it.
+      await new Promise(resolve => setTimeout(resolve, 900));
     }
   }
 
@@ -1021,6 +1045,13 @@ if (typeof document !== "undefined") {
     resetSelection();
     log = (room.history ?? []).slice(0, 3).map(entry => describeOnlineMove(entry, room));
     const openedRound = previous ? rematch || previous.room.round !== room.round : !room.history?.length;
+    if (openedRound) {
+      previousOnlineSpecial.clear();
+      clearTimeout(celebrationTimer);
+      celebration.replaceChildren();
+      tableShake?.cancel();
+      stopCallout();
+    }
     if (roundIntro) {
       roundIntro.animations.forEach(animation => animation.cancel());
       roundIntro = null;
@@ -1075,6 +1106,8 @@ if (typeof document !== "undefined") {
   }
 
   if (online) {
+    window.addEventListener("pointerdown", unlockSound);
+    window.addEventListener("keydown", unlockSound);
     target.hidden = true;
     get("reset").hidden = true;
     get("solo-opponent").hidden = true;

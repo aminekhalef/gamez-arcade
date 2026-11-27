@@ -356,11 +356,14 @@ if (typeof document !== "undefined") {
     const { room, myTurn, isHost, busy, error } = onlineTable;
     if (motion || roundIntro) return undefined;
     if (room.phase === "finished") {
-      play.textContent = t("Match complete", "Partie terminée");
-      play.disabled = true;
-      if (!french) return room.message;
+      play.textContent = busy ? t("Starting…", "Démarrage…") : t("Play again", "Rejouer");
+      play.disabled = !isHost || busy || replayingOnline;
+      if (error) return error;
       const winner = room.players.find(player => player.id === room.winner);
-      return room.winner === onlineTable.playerId ? winText : winner ? `${winner.name} a gagné la partie !` : "Partie terminée.";
+      const result = room.winner === onlineTable.playerId ? winText : winner
+        ? t(`${winner.name} won the match!`, `${winner.name} a gagné la partie !`)
+        : t("Match complete.", "Partie terminée.");
+      return isHost ? result : result + t(" Waiting for the host to start a rematch.", " En attendant que l’hôte relance la partie.");
     }
     if (room.roundOver) {
       play.textContent = nextRoundLabel;
@@ -964,8 +967,12 @@ if (typeof document !== "undefined") {
     return name + t(" played ", " a joué ") + played + (captured ? t(" · captured ", " · a pris ") + captured : "");
   }
 
+  function isOnlineRematch(previous, next) {
+    return previous && (previous.room.chkobbaMatch ?? 1) !== (next.room.chkobbaMatch ?? 1);
+  }
+
   async function replayOnlineMoves(previous, next) {
-    if (!previous || previous.room.round !== next.room.round) return;
+    if (!previous || isOnlineRematch(previous, next) || previous.room.round !== next.room.round) return;
     const history = next.room.history ?? [];
     const lastSeen = previous.room.history?.[0]?.id;
     const boundary = lastSeen ? history.findIndex(entry => entry.id === lastSeen) : history.length;
@@ -996,9 +1003,10 @@ if (typeof document !== "undefined") {
     const me = room.players.find(player => player.id === playerId);
     const opponents = room.players.filter(player => player.id !== playerId);
     const roundFinished = room.roundOver || room.phase === "finished";
+    const rematch = isOnlineRematch(previous, next);
     const lastResult = room.roundOver && room.roundSummary?.length
       ? { rows: room.roundSummary.map(line => [line]), number: room.round }
-      : match?.lastResult;
+      : rematch ? undefined : match?.lastResult;
     match = {
       target: 11, round: room.round, lastResult,
       scores: [me.score ?? 0, Math.max(...opponents.map(player => player.score ?? 0))],
@@ -1012,7 +1020,7 @@ if (typeof document !== "undefined") {
     };
     resetSelection();
     log = (room.history ?? []).slice(0, 3).map(entry => describeOnlineMove(entry, room));
-    const openedRound = previous ? previous.room.round !== room.round : !room.history?.length;
+    const openedRound = previous ? rematch || previous.room.round !== room.round : !room.history?.length;
     if (roundIntro) {
       roundIntro.animations.forEach(animation => animation.cancel());
       roundIntro = null;
@@ -1024,7 +1032,7 @@ if (typeof document !== "undefined") {
       render();
     }
     if (roundFinished) stopHookah();
-    else if (!previous || previous.room.round !== room.round) scheduleHookah();
+    else if (!previous || openedRound) scheduleHookah();
   }
 
   async function showOnlineUpdates() {
@@ -1120,8 +1128,8 @@ if (typeof document !== "undefined") {
     if (online) {
       if (!onlineTable || play.disabled) return;
       const { room, version } = onlineTable;
-      const action = room.roundOver ? "next_round" : "chkobba_play";
-      const payload = room.roundOver ? undefined : {
+      const action = room.phase === "finished" ? "rematch" : room.roundOver ? "next_round" : "chkobba_play";
+      const payload = action !== "chkobba_play" ? undefined : {
         handIndex: match.current.hands[0].indexOf(selected),
         tableIndexes: selectedIds.map(id => match.current.table.findIndex(card => card.id === id)),
       };

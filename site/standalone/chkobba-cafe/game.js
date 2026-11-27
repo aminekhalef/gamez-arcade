@@ -150,9 +150,26 @@ if (typeof document !== "undefined") {
   const dealLayer = get("deal-layer");
   const hookahScene = get("hookah-scene");
   const board = get("board");
-  const online = new URLSearchParams(location.search).get("mode") === "online" && window.parent !== window;
+  const params = new URLSearchParams(location.search);
+  const online = params.get("mode") === "online" && window.parent !== window;
+  const french = params.get("lang") === "fr";
+  const t = (english, fr) => french ? fr : english;
+  if (french) {
+    document.documentElement.lang = "fr";
+    document.title = "Chkobba Café — Jeu de cartes tunisien";
+    document.querySelectorAll("[data-fr]").forEach(element => { element.textContent = element.dataset.fr; });
+    document.querySelectorAll("[data-fr-label]").forEach(element => element.setAttribute("aria-label", element.dataset.frLabel));
+    document.querySelectorAll("[data-fr-title]").forEach(element => { element.title = element.dataset.frTitle; });
+  }
   let onlineTable, latestOnlineTable, replayingOnline = false;
-  const rankNames = { A: "Ace", Q: "Queen", J: "Jack", K: "King" };
+  const rankNames = french ? { A: "As", Q: "Dame", J: "Valet", K: "Roi" } : { A: "Ace", Q: "Queen", J: "Jack", K: "King" };
+  const suitNames = french ? { "♠": "pique", "♥": "cœur", "♦": "carreau", "♣": "trèfle" } : suits;
+  const computerName = t("Computer", "L’ordinateur");
+  const playerName = t("You", "Vous");
+  const nextRoundLabel = t("Next round", "Manche suivante");
+  const winText = t("You won the match!", "Vous avez gagné la partie !");
+  const soloLossText = t("The computer won the match.", "L’ordinateur a gagné la partie.");
+  const capturedCards = count => t(`${count} captured cards`, `${count} carte${count === 1 ? "" : "s"} prise${count === 1 ? "" : "s"}`);
   let match, selected, selectedIds, log, botTimer, botMove, motion, requestedTarget;
   let celebrationTimer;
   let tableShake, callout;
@@ -176,12 +193,12 @@ if (typeof document !== "undefined") {
 
   function updateShakeButton() {
     const enabled = shakeEnabled();
-    shake.textContent = enabled ? "Shake on" : "Shake off";
+    shake.textContent = enabled ? t("Shake on", "Vibrations activées") : t("Shake off", "Vibrations désactivées");
     shake.setAttribute("aria-pressed", String(enabled));
   }
 
   function cardName(card) {
-    return (rankNames[card.rank] ?? card.rank) + " of " + suits[card.suit];
+    return (rankNames[card.rank] ?? card.rank) + t(" of ", " de ") + suitNames[card.suit];
   }
 
   function resetSelection() {
@@ -218,7 +235,7 @@ if (typeof document !== "undefined") {
 
   function showDeal(opening) {
     roundIntro = !reduceMotion.matches && typeof dealLayer.animate === "function"
-      ? { opening, label: opening ? "Shuffling cards…" : "Dealing new hands…", animations: [] } : null;
+      ? { opening, label: opening ? t("Shuffling cards…", "Mélange des cartes…") : t("Dealing new hands…", "Nouvelle distribution…"), animations: [] } : null;
     render();
     // The original recording is longer than the opening shuffle and deal.
     if (opening) playRecording(shuffleRecording, .18, 3.12);
@@ -276,7 +293,7 @@ if (typeof document !== "undefined") {
     }));
     if (roundIntro !== intro) return;
 
-    intro.label = intro.opening ? "Dealing cards…" : "Dealing new hands…";
+    intro.label = intro.opening ? t("Dealing cards…", "Distribution des cartes…") : t("Dealing new hands…", "Nouvelle distribution…");
     get("status").textContent = intro.label;
     // Leave a small draw stack on the felt while the opening cards travel.
     while (dealLayer.children.length > 3) dealLayer.lastElementChild.remove();
@@ -300,7 +317,7 @@ if (typeof document !== "undefined") {
   function cardFace(card, element) {
     element.className = "card";
     if (card.suit === "♦" || card.suit === "♥") element.classList.add("red");
-    element.setAttribute("aria-label", cardName(card) + ", value " + card.value);
+    element.setAttribute("aria-label", cardName(card) + t(", value ", ", valeur ") + card.value);
     const svgNamespace = "http://www.w3.org/2000/svg";
     const artwork = document.createElementNS(svgNamespace, "svg");
     artwork.setAttribute("class", "card-art");
@@ -339,19 +356,23 @@ if (typeof document !== "undefined") {
     const { room, myTurn, isHost, busy, error } = onlineTable;
     if (motion || roundIntro) return undefined;
     if (room.phase === "finished") {
-      play.textContent = "Match complete";
+      play.textContent = t("Match complete", "Partie terminée");
       play.disabled = true;
-      return room.message;
+      if (!french) return room.message;
+      const winner = room.players.find(player => player.id === room.winner);
+      return room.winner === onlineTable.playerId ? winText : winner ? `${winner.name} a gagné la partie !` : "Partie terminée.";
     }
     if (room.roundOver) {
-      play.textContent = "Next round";
+      play.textContent = nextRoundLabel;
       play.disabled = !isHost || busy || replayingOnline;
-      return error || (isHost ? "Round complete. Review the scorecard or deal the next round." : "Waiting for the host to deal the next round…");
+      return error || (isHost ? t("Round complete. Review the scorecard or deal the next round.", "Manche terminée. Consultez le bilan ou lancez la manche suivante.")
+        : t("Waiting for the host to deal the next round…", "En attendant que l’hôte lance la manche suivante…"));
     }
     if (error) return error;
-    if (busy) return "Sending your move…";
-    if (replayingOnline) return "Updating the table…";
-    return myTurn ? undefined : "Waiting for " + room.players[room.turn].name + "…";
+    if (busy) return t("Sending your move…", "Envoi de votre coup…");
+    if (replayingOnline) return t("Updating the table…", "Mise à jour de la table…");
+    const name = room.players[room.turn].name;
+    return myTurn ? undefined : t(`Waiting for ${name}…`, `Au tour de ${name}…`);
   }
 
   function renderOnlineSeats() {
@@ -370,12 +391,12 @@ if (typeof document !== "undefined") {
       const pile = document.createElement("span");
       pile.className = "capture-pile";
       pile.textContent = player.captured?.length ?? 0;
-      pile.setAttribute("aria-label", pile.textContent + " captured cards");
+      pile.setAttribute("aria-label", capturedCards(player.captured?.length ?? 0));
       header.append(name, pile);
       const hand = document.createElement("div");
       hand.className = "opponent-cards cards";
       const count = player.id === motion?.actorId ? Math.max(0, motion.handCount - 1) : player.chkobbaHand?.length ?? 0;
-      hand.setAttribute("aria-label", count + " hidden cards in " + player.name + "'s hand");
+      hand.setAttribute("aria-label", t(`${count} hidden cards in ${player.name}'s hand`, `Main de ${player.name} : ${count} carte(s) cachée(s)`));
       hand.replaceChildren(...Array.from({ length: count }, cardBack));
       seat.append(header, hand);
       return seat;
@@ -384,11 +405,11 @@ if (typeof document !== "undefined") {
       const tile = document.createElement("div");
       tile.className = "score";
       tile.classList.toggle("player", player.id === playerId);
-      const name = player.id === playerId ? "You" : player.name;
+      const name = player.id === playerId ? playerName : player.name;
       const value = document.createElement("strong");
       value.textContent = player.score ?? 0;
       const detail = document.createElement("span");
-      detail.textContent = (player.captured?.length ?? 0) + " captured · " + (player.sweeps ?? 0) + " sweeps";
+      detail.textContent = capturedCards(player.captured?.length ?? 0) + " · " + (player.sweeps ?? 0) + t(" sweeps", " Chkobba");
       tile.append(name, value, detail);
       return tile;
     }));
@@ -400,24 +421,24 @@ if (typeof document !== "undefined") {
     const options = selected ? captures(selected, round.table, online) : [];
     const directMatch = selected && round.table.some(card => card.value === selected.value);
     const complete = options.some(option => sameCards(option, selectedIds));
-    get("round").textContent = "Round " + match.round;
-    get("deck").textContent = round.deck.length + " cards in deck";
+    get("round").textContent = t("Round ", "Manche ") + match.round;
+    get("deck").textContent = round.deck.length + t(" cards in deck", " cartes dans la pioche");
     if (onlineTable) {
       renderOnlineSeats();
     } else {
       get("your-score").textContent = match.scores[0];
       get("bot-score").textContent = match.scores[1];
     }
-    get("goal").textContent = "Target · " + match.target;
-    get("sweeps").textContent = onlineTable ? "" : "Sweeps · " + round.sweeps.join("–");
+    get("goal").textContent = t("Target · ", "Objectif · ") + match.target;
+    get("sweeps").textContent = onlineTable ? "" : t("Sweeps · ", "Chkobba · ") + round.sweeps.join("–");
     for (const [player, id] of (onlineTable ? ["your-pile"] : ["your-pile", "bot-pile"]).entries()) {
       const count = round.piles[player].length;
       get(id).textContent = count;
-      get(id).setAttribute("aria-label", count + " captured cards");
+      get(id).setAttribute("aria-label", capturedCards(count));
     }
     const hiddenCount = online ? 0 : round.hands[1].length - Number(motion?.player === 1);
     get("bot").replaceChildren(...Array.from({ length: hiddenCount }, cardBack));
-    get("bot").setAttribute("aria-label", hiddenCount + " hidden cards in computer hand");
+    get("bot").setAttribute("aria-label", t(`${hiddenCount} hidden cards in computer hand`, `Main de l’ordinateur : ${hiddenCount} carte(s) cachée(s)`));
     const played = get("bot-played");
     if (botMove) {
       const face = document.createElement("div");
@@ -471,53 +492,53 @@ if (typeof document !== "undefined") {
     } else if (!round.table.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "The table is clear";
+      empty.textContent = t("The table is clear", "La table est vide");
       get("table").append(empty);
     }
 
-    play.textContent = "Play card";
+    play.textContent = t("Play card", "Jouer la carte");
     play.disabled = !ready || !selected || (options.length > 0 && !complete);
     let status;
     if (roundIntro) {
       status = roundIntro.label;
     } else if (round.result) {
       play.disabled = false;
-      play.textContent = round.winner === null ? "Next round" : "Play again";
+      play.textContent = round.winner === null ? nextRoundLabel : t("Play again", "Rejouer");
       if (round.winner !== null) {
-        status = round.winner === 0 ? "You won the match!" : "The computer won the match.";
+        status = round.winner === 0 ? winText : soloLossText;
       } else if (match.scores[0] >= match.target && match.scores[0] === match.scores[1]) {
-        status = "Match tied at the target. Play another round.";
+        status = t("Match tied at the target. Play another round.", "Égalité à l’objectif. Jouez une autre manche.");
       } else {
-        status = "Round complete. See the scorecard for your points.";
+        status = t("Round complete. See the scorecard for your points.", "Manche terminée. Consultez le bilan pour voir vos points.");
       }
     } else if (motion) {
       const { card, taken, player, arrived, actorName } = motion;
-      status = (player === 0 ? "You play " : (actorName ?? "Computer") + " plays ") + cardName(card);
+      status = (player === 0 ? t("You play ", "Vous jouez ") : (actorName ?? computerName) + t(" plays ", " joue ")) + cardName(card);
       status += arrived && taken.length
-        ? (player === 0 ? " and take " : " and takes ") + taken.map(cardName).join(" + ") + "." : ".";
+        ? (player === 0 ? t(" and take ", " et prenez ") : t(" and takes ", " et prend ")) + taken.map(cardName).join(" + ") + "." : ".";
     } else if (!ready) {
-      status = "Computer’s turn…";
+      status = t("Computer’s turn…", "Au tour de l’ordinateur…");
     } else if (!selected) {
-      status = "Your turn. Choose a card from your hand.";
+      status = t("Your turn. Choose a card from your hand.", "À vous de jouer. Choisissez une carte de votre main.");
     } else if (!options.length) {
-      status = "This card goes on the table.";
-      play.textContent = "Lay card";
+      status = t("This card goes on the table.", "Cette carte sera posée sur la table.");
+      play.textContent = t("Lay card", "Poser la carte");
     } else if (complete) {
       status = selectedIds.length === round.table.length && (round.deck.length || round.hands.flat().length > 1)
-        ? "Clear the table for a Chkobba!"
-        : "Capture " + selectedIds.length + (selectedIds.length === 1 ? " card." : " cards.");
-      play.textContent = "Capture";
+        ? t("Clear the table for a Chkobba!", "Videz la table pour marquer une Chkobba !")
+        : selectedIds.length === 1 ? t("Capture 1 card.", "Prenez 1 carte.") : t(`Capture ${selectedIds.length} cards.`, `Prenez ${selectedIds.length} cartes.`);
+      play.textContent = t("Capture", "Prendre");
     } else {
-      status = directMatch ? "A direct match has priority. Choose a card of the same value." :
-        "Choose cards totaling " + selected.value + ".";
-      play.textContent = "Capture";
+      status = directMatch ? t("A direct match has priority. Choose a card of the same value.", "Une carte de même valeur est prioritaire. Sélectionnez-la.") :
+        t(`Choose cards totaling ${selected.value}.`, `Choisissez des cartes qui totalisent ${selected.value}.`);
+      play.textContent = t("Capture", "Prendre");
     }
     get("status").textContent = (onlineTable && renderOnlineStatus()) ?? status;
     get("score-empty").hidden = Boolean(match.lastResult);
     get("breakdown").hidden = !match.lastResult;
     if (match.lastResult) {
       const { rows, points, number } = match.lastResult;
-      get("round-heading").textContent = "Round " + number + " scorecard";
+      get("round-heading").textContent = t(`Round ${number} scorecard`, `Bilan de la manche ${number}`);
       get("details").replaceChildren(...(points ? [...rows, ["Total", ...points]] : rows).map(values => {
         const row = document.createElement("tr");
         if (!points) {
@@ -530,9 +551,9 @@ if (typeof document !== "undefined") {
         return row;
       }));
     } else {
-      get("round-heading").textContent = "Round scorecard";
+      get("round-heading").textContent = t("Round scorecard", "Bilan de la manche");
     }
-    get("log").replaceChildren(...(log.length ? log : ["Moves appear here as you play."]).map(line => {
+    get("log").replaceChildren(...(log.length ? log : [t("Moves appear here as you play.", "Les coups joués apparaîtront ici.")]).map(line => {
       const entry = document.createElement("p");
       entry.className = "small";
       entry.textContent = line;
@@ -550,7 +571,7 @@ if (typeof document !== "undefined") {
   }
 
   function updateSoundButton() {
-    sound.textContent = soundOn ? "Sound on" : "Sound off";
+    sound.textContent = soundOn ? t("Sound on", "Son activé") : t("Sound off", "Son désactivé");
     sound.setAttribute("aria-pressed", String(soundOn));
   }
 
@@ -697,7 +718,7 @@ if (typeof document !== "undefined") {
   function celebrateMatch(winner, special) {
     const won = winner === 0;
     const text = won ? "مبروك عليك! ربحت الماتش!" : "هالمرّة الكمبيوتر ربح. نعاودو؟";
-    showCelebration(text, won ? "You won the match!" : "The computer won the match.",
+    showCelebration(text, won ? winText : soloLossText,
       won ? "match-win" : "match-loss", 4200);
     if (!special) {
       const notes = won ? [392, 523.25, 659.25, 783.99] : [330, 261.63];
@@ -709,9 +730,10 @@ if (typeof document !== "undefined") {
   function celebrate(player, hayya, sweep, savage) {
     const event = hayya && sweep ? "7ayya ♦ + Chkobba!" : sweep ? "Chkobba!" : "7ayya ♦";
     const text = hayya && sweep ? "حيّة وشكبّة!" : sweep ? "شكبّة! الطاولة تفرغت!" : "هاذي الحيّة!";
-    const who = player === 0 ? "You" : "Computer";
-    const detail = who + (hayya && sweep ? " captured 7♦ and cleared the table"
-      : sweep ? " cleared the table" : " captured the seven of diamonds");
+    const who = player === 0 ? playerName : computerName;
+    const verb = player === 0 ? " avez" : " a";
+    const detail = who + (hayya && sweep ? t(" captured 7♦ and cleared the table", verb + " pris le 7♦ et vidé la table")
+      : sweep ? t(" cleared the table", verb + " vidé la table") : t(" captured the seven of diamonds", verb + " pris le sept de carreau"));
     showCelebration(text, event + " · " + detail,
       savage ? "savage-badge" : sweep ? "sweep-badge" : "hayya-badge", savage ? 2800 : 2400);
 
@@ -782,8 +804,10 @@ if (typeof document !== "undefined") {
       return;
     }
     if (player === 1) botMove = card;
-    const who = player === 0 ? "You" : "Computer";
-    const action = move.chosen ? " took " + move.chosen.map(item => item.id).join(" + ") + " with " : " played ";
+    const who = player === 0 ? playerName : computerName;
+    const verb = player === 0 ? " avez" : " a";
+    const action = move.chosen ? t(" took ", verb + " pris ") + move.chosen.map(item => item.id).join(" + ") + t(" with ", " avec ")
+      : t(" played ", verb + " joué ");
     const hayya = Boolean(move.chosen && [move.card, ...move.chosen].some(item => item.id === "7♦"));
     const special = hayya || move.sweep;
     const savage = special && previousSpecial[player];
@@ -921,7 +945,8 @@ if (typeof document !== "undefined") {
     }
     requestedTarget = goal;
     restart.returnValue = "";
-    get("restart-copy").textContent = "Start a fresh " + goal + "-point match? Your current score will reset.";
+    get("restart-copy").textContent = t(`Start a fresh ${goal}-point match? Your current score will reset.`,
+      `Lancer une nouvelle partie en ${goal} points ? Votre score sera remis à zéro.`);
     restart.showModal();
   }
 
@@ -930,12 +955,13 @@ if (typeof document !== "undefined") {
   }
 
   function describeOnlineMove(entry, room) {
-    if (!entry.chkobba) return entry.text;
     const player = room.players.find(player => player.id === entry.playerId);
+    const name = player?.name ?? t("Player", "Joueur");
+    if (!entry.chkobba) return t(entry.text, `${name} a joué.`);
     const { card, taken } = entry.chkobba;
     const played = onlineCard(card).id;
     const captured = taken.map(item => onlineCard(item).id).join(" + ");
-    return (player?.name ?? "Player") + " played " + played + (captured ? " · captured " + captured : "");
+    return name + t(" played ", " a joué ") + played + (captured ? t(" · captured ", " · a pris ") + captured : "");
   }
 
   async function replayOnlineMoves(previous, next) {
@@ -1047,9 +1073,14 @@ if (typeof document !== "undefined") {
     get("online-opponents").hidden = false;
     get("breakdown").tHead.hidden = true;
     play.disabled = true;
-    get("status").textContent = "Loading the private table…";
-    get("capture-rule").textContent = "Play one card per turn. Take all matching cards if there are any, or take a group whose values add up to your card. If no capture is available, leave your card on the table.";
-    get("match-rule").textContent = "Tied categories award zero points. Leftover cards go to the last player who captured. Win by reaching at least 11 points with a lead of at least two.";
+    get("subtitle").textContent = t("The Tunisian card game · Private online table", "Le jeu de cartes tunisien · Table privée en ligne");
+    get("status").textContent = t("Loading the private table…", "Chargement de la table privée…");
+    get("capture-rule").textContent = t(
+      "Play one card per turn. Take all matching cards if there are any, or take a group whose values add up to your card. If no capture is available, leave your card on the table.",
+      "Jouez une carte par tour. Prenez toutes les cartes de même valeur. S’il n’y en a aucune, prenez une combinaison de même total. Sans prise possible, posez votre carte sur la table.");
+    get("match-rule").textContent = t(
+      "Tied categories award zero points. Leftover cards go to the last player who captured. Win by reaching at least 11 points with a lead of at least two.",
+      "Une catégorie à égalité ne rapporte aucun point. Les cartes restantes reviennent au dernier joueur qui a fait une prise. Pour gagner, atteignez au moins 11 points avec au moins deux points d’avance.");
     window.addEventListener("message", receiveTable);
   }
 

@@ -34,9 +34,9 @@ function deal(round) {
   round.hands = [round.deck.splice(0, 3), round.deck.splice(0, 3)];
 }
 
-function captures(card, table, takeAllMatches = false) {
+function captures(card, table) {
   const matches = table.filter(item => item.value === card.value);
-  if (matches.length) return takeAllMatches ? [matches] : matches.map(item => [item]);
+  if (matches.length) return matches.map(item => [item]);
   const options = [];
   function visit(start, remaining, picked) {
     if (!remaining) {
@@ -418,7 +418,7 @@ if (typeof document !== "undefined") {
   function render() {
     const round = match.current;
     const ready = !roundIntro && !motion && !round.result && round.turn === 0 && !onlineTable?.busy && !replayingOnline;
-    const options = selected ? captures(selected, round.table, online) : [];
+    const options = selected ? captures(selected, round.table) : [];
     const directMatch = selected && round.table.some(card => card.value === selected.value);
     const complete = options.some(option => sameCards(option, selectedIds));
     get("round").textContent = t("Round ", "Manche ") + match.round;
@@ -458,7 +458,7 @@ if (typeof document !== "undefined") {
           selected = selected === card ? null : card;
           selectedIds = [];
           if (selected) {
-            const choices = captures(card, round.table, online);
+            const choices = captures(card, round.table);
             if (choices.length === 1) selectedIds = choices[0].map(item => item.id);
           }
           updateSelection(card.id, "hand");
@@ -529,7 +529,7 @@ if (typeof document !== "undefined") {
         : selectedIds.length === 1 ? t("Capture 1 card.", "Prenez 1 carte.") : t(`Capture ${selectedIds.length} cards.`, `Prenez ${selectedIds.length} cartes.`);
       play.textContent = t("Capture", "Prendre");
     } else {
-      status = directMatch ? t("A direct match has priority. Choose a card of the same value.", "Une carte de même valeur est prioritaire. Sélectionnez-la.") :
+      status = directMatch ? t("A direct match has priority. Choose one card of the same value.", "Une carte de même valeur est prioritaire. Sélectionnez-en une seule.") :
         t(`Choose cards totaling ${selected.value}.`, `Choisissez des cartes qui totalisent ${selected.value}.`);
       play.textContent = t("Capture", "Prendre");
     }
@@ -1075,9 +1075,6 @@ if (typeof document !== "undefined") {
     play.disabled = true;
     get("subtitle").textContent = t("The Tunisian card game · Private online table", "Le jeu de cartes tunisien · Table privée en ligne");
     get("status").textContent = t("Loading the private table…", "Chargement de la table privée…");
-    get("capture-rule").textContent = t(
-      "Play one card per turn. Take all matching cards if there are any, or take a group whose values add up to your card. If no capture is available, leave your card on the table.",
-      "Jouez une carte par tour. Prenez toutes les cartes de même valeur. S’il n’y en a aucune, prenez une combinaison de même total. Sans prise possible, posez votre carte sur la table.");
     get("match-rule").textContent = t(
       "Tied categories award zero points. Leftover cards go to the last player who captured. Win by reaching at least 11 points with a lead of at least two.",
       "Une catégorie à égalité ne rapporte aucun point. Les cartes restantes reviennent au dernier joueur qui a fait une prise. Pour gagner, atteignez au moins 11 points avec au moins deux points d’avance.");

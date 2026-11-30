@@ -1,0 +1,7 @@
+Belote card artwork: Adrian Kennard (RevK).
+Traditional courts based on nineteenth-century Goodall & Son designs.
+Original artwork and CC0 dedication: https://www.me.uk/cards/
+SVG distribution: https://github.com/letele/playing-cards/tree/main/assets
+
+Bundled unchanged: 32 card faces and B-1.svg (named back.svg locally).
+Released under CC0 1.0 Universal. See LICENSE.txt.

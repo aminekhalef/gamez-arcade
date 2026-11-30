@@ -19,9 +19,9 @@
   function tone(freq=420,duration=.06){ if(!state.sound)return; try{const C=window.AudioContext||window.webkitAudioContext; tone.ctx??=new C(); const o=tone.ctx.createOscillator(),g=tone.ctx.createGain(); o.frequency.value=freq;g.gain.setValueAtTime(.035,tone.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,tone.ctx.currentTime+duration);o.connect(g).connect(tone.ctx.destination);o.start();o.stop(tone.ctx.currentTime+duration);}catch{}}
   function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1500);}
 
-  function cardHTML(card,small=false){
-    const red=card.suit==='♥'||card.suit==='♦';
-    return `<span class="corner"><b>${card.rank}</b><i>${card.suit}</i></span><span class="pip">${card.suit}</span><span class="corner bottom"><b>${card.rank}</b><i>${card.suit}</i></span>`;
+  function cardHTML(card){
+    const suit = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' }[card.suit];
+    return `<img class="card-art" src="cards/${suit}-${card.rank}.svg" alt="" draggable="false" decoding="async">`;
   }
   function createCard(card,playable=false){const b=document.createElement(playable?'button':'div');b.className=`card ${card.suit==='♥'||card.suit==='♦'?'red':''} ${card.suit===state.trump?'trump':''}`;b.innerHTML=cardHTML(card);b.setAttribute('aria-label',`${card.rank} of ${card.suit}`);return b;}
   function sortHand(hand){return hand.sort((a,b)=>SUITS.indexOf(a.suit)-SUITS.indexOf(b.suit)||strength(a,state.trump)-strength(b,state.trump));}

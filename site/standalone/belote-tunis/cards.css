@@ -1,0 +1,21 @@
+/* Locally bundled CC0 vector faces by Adrian Kennard. */
+.card { width:92px; height:129px; border-radius:7px; background:#fff; }
+.card-art { display:block; width:100%; height:100%; object-fit:fill; border-radius:inherit; pointer-events:none; user-select:none; }
+.hand { height:141px; }
+.hand .card { margin-left:-15px; flex-shrink:0; }
+.hand .card:focus-visible { outline:3px solid #fff0b0; outline-offset:4px; }
+.card-count { width:24px; height:34px; background:#233e79 url('cards/back.svg') center/100% 100% no-repeat; }
+.turned .card { width:52px; height:73px; flex-shrink:0; }
+.trick { inset:23% 27% 35%; }
+@media (max-width:760px) {
+  .card { width:64px; height:90px; }
+  .hand { height:100px; }
+  .hand .card { margin-left:-18px; }
+  .trick { inset:27% 14% 35%; }
+}
+@media (max-width:390px) {
+  .hand .card { width:58px; height:82px; margin-left:-18px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .card,.played-card { transition:none; animation:none; }
+}

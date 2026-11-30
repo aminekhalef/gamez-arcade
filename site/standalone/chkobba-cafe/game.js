@@ -364,9 +364,14 @@ if (typeof document !== "undefined") {
       play.textContent = busy ? t("Starting…", "Démarrage…") : t("Play again", "Rejouer");
       play.disabled = !isHost || busy || replayingOnline;
       if (error) return error;
+      const teamPlay = room.players.length === 4;
+      const myTeam = room.players.find(player => player.id === onlineTable.playerId)?.team;
+      const winningPlayers = teamPlay ? room.players.filter(player => player.team === room.winningTeam) : [];
       const winner = room.players.find(player => player.id === room.winner);
-      const result = room.winner === onlineTable.playerId ? winText : winner
-        ? t(`${winner.name} won the match!`, `${winner.name} a gagné la partie !`)
+      const won = teamPlay ? myTeam === room.winningTeam : room.winner === onlineTable.playerId;
+      const winnerName = teamPlay ? winningPlayers.map(player => player.name).join(" + ") : winner?.name;
+      const result = won ? winText : winnerName
+        ? t(`${winnerName} won the match!`, `${winnerName} a gagné la partie !`)
         : t("Match complete.", "Partie terminée.");
       return isHost ? result : result + t(" Waiting for the host to start a rematch.", " En attendant que l’hôte relance la partie.");
     }
@@ -386,6 +391,8 @@ if (typeof document !== "undefined") {
   function renderOnlineSeats() {
     const { room, playerId } = onlineTable;
     const active = motion?.actorId ?? (room.roundOver ? undefined : room.players[room.turn]?.id);
+    const teamPlay = room.players.length === 4;
+    const me = room.players.find(player => player.id === playerId);
     const opponents = room.players.filter(player => player.id !== playerId);
     get("online-opponents").replaceChildren(...opponents.map(player => {
       const seat = document.createElement("div");
@@ -395,7 +402,9 @@ if (typeof document !== "undefined") {
       const header = document.createElement("div");
       header.className = "cafe-opponent-label";
       const name = document.createElement("span");
-      name.textContent = player.name;
+      const partner = teamPlay && player.team === me?.team;
+      name.textContent = player.name + (partner ? t(" · Partner", " · Partenaire") : "");
+      seat.classList.toggle("partner-seat", partner);
       const pile = document.createElement("span");
       pile.className = "capture-pile";
       pile.textContent = player.captured?.length ?? 0;
@@ -409,15 +418,21 @@ if (typeof document !== "undefined") {
       seat.append(header, hand);
       return seat;
     }));
-    get("match-scores").replaceChildren(...room.players.map(player => {
+    const scoreSides = teamPlay
+      ? [me.team, 1 - me.team].map(team => room.players.filter(player => player.team === team))
+      : room.players.map(player => [player]);
+    get("match-scores").replaceChildren(...scoreSides.map(players => {
       const tile = document.createElement("div");
       tile.className = "score";
-      tile.classList.toggle("player", player.id === playerId);
-      const name = player.id === playerId ? playerName : player.name;
+      tile.classList.toggle("player", players.some(player => player.id === playerId));
+      const names = players.map(player => player.id === playerId ? playerName : player.name);
+      const name = names.join(" + ");
       const value = document.createElement("strong");
-      value.textContent = player.score ?? 0;
+      value.textContent = players[0]?.score ?? 0;
       const detail = document.createElement("span");
-      detail.textContent = capturedCards(player.captured?.length ?? 0) + " · " + (player.sweeps ?? 0) + t(" sweeps", " Chkobba");
+      const captured = players.reduce((sum, player) => sum + (player.captured?.length ?? 0), 0);
+      const sweeps = players.reduce((sum, player) => sum + (player.sweeps ?? 0), 0);
+      detail.textContent = capturedCards(captured) + " · " + sweeps + t(" sweeps", " Chkobba");
       tile.append(name, value, detail);
       return tile;
     }));
@@ -1026,6 +1041,8 @@ if (typeof document !== "undefined") {
     const { room, playerId, myTurn } = next;
     const me = room.players.find(player => player.id === playerId);
     const opponents = room.players.filter(player => player.id !== playerId);
+    const teamPlay = room.players.length === 4;
+    const rivals = teamPlay ? room.players.filter(player => player.team !== me.team) : opponents;
     const roundFinished = room.roundOver || room.phase === "finished";
     const rematch = isOnlineRematch(previous, next);
     const lastResult = room.roundOver && room.roundSummary?.length
@@ -1033,12 +1050,12 @@ if (typeof document !== "undefined") {
       : rematch ? undefined : match?.lastResult;
     match = {
       target: 11, round: room.round, lastResult,
-      scores: [me.score ?? 0, Math.max(...opponents.map(player => player.score ?? 0))],
+      scores: [me.score ?? 0, Math.max(...rivals.map(player => player.score ?? 0))],
       current: {
         hands: [(me.chkobbaHand ?? []).map(onlineCard), opponents.flatMap(player => player.chkobbaHand ?? [])],
         table: (room.table ?? []).map(onlineCard), deck: room.pile ?? [],
         piles: [me.captured ?? []],
-        result: roundFinished, winner: room.phase === "finished" ? (room.winner === playerId ? 0 : 1) : null,
+        result: roundFinished, winner: room.phase === "finished" ? ((teamPlay ? room.winningTeam === me.team : room.winner === playerId) ? 0 : 1) : null,
         turn: myTurn ? 0 : 1,
       },
     };
@@ -1102,6 +1119,13 @@ if (typeof document !== "undefined") {
     const { room, playerId, version, busy, error } = event.data;
     if (!room.players.some(player => player.id === playerId) || version < (latestOnlineTable?.version ?? 0)) return;
     latestOnlineTable = { room, playerId, myTurn: room.players[room.turn]?.id === playerId, isHost: room.hostId === playerId, version, busy, error };
+    get("match-rule").textContent = room.players.length === 4
+      ? t(
+        "Four players form two teams: opposite seats are partners. Captures and scores are pooled, but every hand stays private — even from your partner. Win by reaching at least 11 points with a lead of at least two.",
+        "À quatre, les joueurs placés face à face forment une équipe. Les prises et les points sont mis en commun, mais chaque main reste cachée, même au partenaire. Pour gagner, atteignez au moins 11 points avec au moins deux points d’avance.")
+      : t(
+        "Tied categories award zero points. Leftover cards go to the last player who captured. Win by reaching at least 11 points with a lead of at least two.",
+        "Une catégorie à égalité ne rapporte aucun point. Les cartes restantes reviennent au dernier joueur qui a fait une prise. Pour gagner, atteignez au moins 11 points avec au moins deux points d’avance.");
     void showOnlineUpdates();
   }
 

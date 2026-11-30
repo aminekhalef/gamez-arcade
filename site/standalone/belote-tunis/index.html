@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071a16" />
+  <title>Belote Tunis · Gamez Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="flag">☾★</span><div><b>BELOTE</b><small>TUNIS TABLE</small></div></div>
+      <div class="scoreboard" aria-label="Match score">
+        <div><small>NOUS</small><strong id="usScore">0</strong></div><i></i><div><small>EUX</small><strong id="themScore">0</strong></div>
+      </div>
+      <div class="top-actions"><button id="rulesBtn" type="button">Rules</button><button id="soundBtn" type="button" aria-label="Toggle sound">Sound on</button></div>
+    </header>
+
+    <section class="table-wrap">
+      <div class="felt-glow"></div>
+      <aside class="round-panel">
+        <span>ROUND <b id="roundNo">1</b></span>
+        <div><small>TRUMP</small><strong id="trumpBadge">—</strong></div>
+        <p id="contractText">Waiting for the deal</p>
+        <div class="tricks"><span>NOUS <b id="usTricks">0</b></span><span>EUX <b id="themTricks">0</b></span></div>
+      </aside>
+
+      <div class="seat seat-top" data-player="2"><div class="avatar">S</div><div><b>Sami</b><small>Your partner</small></div><span class="card-count" id="count2"></span></div>
+      <div class="seat seat-left" data-player="1"><div class="avatar">L</div><div><b>Leïla</b><small>Opponent</small></div><span class="card-count" id="count1"></span></div>
+      <div class="seat seat-right" data-player="3"><div class="avatar">M</div><div><b>Mehdi</b><small>Opponent</small></div><span class="card-count" id="count3"></span></div>
+
+      <div id="turnIndicator" class="turn-indicator">DEALING…</div>
+      <div id="trick" class="trick" aria-live="polite"></div>
+
+      <div class="player-zone">
+        <div class="you-label"><span class="avatar">Y</span><div><b>You</b><small id="yourRole">Team Nous</small></div></div>
+        <div id="hand" class="hand" aria-label="Your hand"></div>
+      </div>
+    </section>
+
+    <section id="actionPanel" class="action-panel" aria-live="polite"></section>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+
+  <dialog id="rulesDialog">
+    <button class="close" aria-label="Close rules">×</button>
+    <span class="eyebrow">QUICK GUIDE</span>
+    <h2>Belote, Tunis style</h2>
+    <div class="rules-grid">
+      <section><b>Take the trump</b><p>Accept the turned suit or pass. If everyone passes, choose a different suit in the second round.</p></section>
+      <section><b>Win tricks</b><p>Follow suit. If you cannot and your partner is not winning, cut with trump and overtrump when possible.</p></section>
+      <section><b>Card order</b><p>Trump: J, 9, A, 10, K, Q, 8, 7. Other suits: A, 10, K, Q, J, 9, 8, 7.</p></section>
+      <section><b>Score</b><p>The taking team needs at least 82 of 162 card points. King + Queen of trump adds an untouchable 20-point Belote.</p></section>
+    </div>
+    <p class="rule-note">You sit opposite Sami. The first team to 501 wins the match.</p>
+  </dialog>
+  <script src="game.js"></script>
+</body>
+</html>

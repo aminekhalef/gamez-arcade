@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afro Football Games</title>
+<style>
+:root{--bg:#f4f1e8;--card:#fff;--tx:#17241b;--mut:#667168;--red:#d81f32;--grn:#17643c;--gold:#e4b54a;--line:#d9d4c3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1c2820;--tx:#eef3ee;--mut:#97a597;--line:#33443a}}
+:root[data-theme="dark"]{--bg:#121a14;--card:#1c2820;--tx:#eef3ee;--mut:#97a597;--line:#33443a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e4b54a2b,transparent 28%),var(--bg);color:var(--tx);font:16px system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+h1{font-size:22px;margin:0 0 4px}h1 span{color:var(--red)}
+.sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.on,button.pri{background:var(--grn);color:#fff;border-color:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:620px;margin:auto}
+.h,.c{border-radius:10px;min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:4px}
+.h{background:var(--grn);color:#fff;font-weight:700;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 1px #ffffff18}.h.n{background:var(--red)}
+.c{background:var(--card);border:1px solid var(--line);font-size:32px;font-weight:700;cursor:pointer;padding:4px;color:var(--tx)}
+.c.sel{outline:3px solid var(--red)}.c small{font-size:11px;display:block;font-weight:400;color:var(--mut)}
+.X{color:var(--red)}.O{color:var(--grn)}
+.row{display:flex;gap:8px;margin:12px 0}input{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+#msg{min-height:24px;font-weight:600;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px}
+.chip b{color:var(--red);margin-right:6px}
+.bg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:660px}.bc{min-height:92px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:6px;cursor:pointer;font-weight:700}.bc.f{background:var(--grn);color:#fff;border-color:var(--grn)}.bc.f small{font-weight:400}.bc.sel{outline:3px solid var(--red)}
+.top{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.03em}.top-logo{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;box-shadow:inset 0 0 0 3px #fff,0 6px 16px #2b3d2c2b}.top b{color:var(--red)}
+.hero-art{position:relative;min-height:300px;margin:18px 0;border-radius:24px;overflow:hidden;background:#102c21;color:#fff;box-shadow:0 22px 55px #18352433}.hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d241fee 0,#0d241fb8 38%,transparent 72%)}.hero-copy{position:relative;z-index:1;max-width:420px;padding:clamp(24px,5vw,50px)}.hero-copy small{color:#f3cb68;font-weight:900;letter-spacing:.13em}.hero-copy h1{font-size:clamp(32px,6vw,58px);line-height:.96;margin:12px 0}.hero-copy p{margin:0;color:#e5eee7;line-height:1.55}.hero-note{display:inline-flex;margin-top:18px;padding:8px 12px;border:1px solid #ffffff3b;border-radius:999px;background:#0e281dbd;font-size:13px;font-weight:750}
+h2{font-size:clamp(23px,3vw,32px);margin:18px 0 8px}h3{font-size:18px;margin:24px 0 10px}.st{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 24px;margin-bottom:16px;text-align:center}.st small{display:block;color:var(--mut);font-size:12px}.st b{font-size:22px}.pl{font-size:12px;font-weight:800;color:var(--mut)}.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cd{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;box-shadow:0 10px 28px #2534280d}.cd .th{width:96px;min-height:116px;display:flex;align-items:center;justify-content:center;font-size:38px;background:linear-gradient(145deg,#2c7d4d,#114b31);color:#fff}.cd .bd{padding:14px 12px 14px 0;flex:1}.cd h4{margin:0 0 4px;font-size:17px}.cd p{margin:0 0 10px;font-size:13px;color:var(--mut);line-height:1.35}.bj{position:absolute;top:7px;right:8px;background:var(--red);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:3px 7px}#back{margin-bottom:12px}.tabs,main>h1,main>.sub{display:none}.w{display:flex;gap:6px;margin:6px 0}.w i{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font:700 20px system-ui;text-transform:uppercase;border:1px solid var(--line);border-radius:8px;background:var(--card)}.w i.g{background:var(--grn);color:#fff}.w i.y{background:#c9a227;color:#fff}.w i.x{background:var(--mut);color:#fff}.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kg button{min-height:58px;font-size:13px;padding:4px}.kg button.s{background:var(--red);color:#fff;border-color:var(--red)}.sv{background:var(--grn);color:#fff;border-radius:10px;padding:10px;margin:6px 0;text-align:center;font-size:14px}
+.club-mark{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#f6cf6a,#bd8325);color:#1d2b20;border:2px solid #fff;box-shadow:0 0 0 1px #9f761c;font-size:8px;font-style:normal;font-weight:950;letter-spacing:-.03em}.h .club-mark{width:26px;height:26px}.game-foot{margin:26px 0 4px;color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:680px){.hero-art{min-height:360px}.hero-art:after{background:linear-gradient(180deg,#0d241f33,#0d241ff2 78%)}.hero-copy{padding-top:155px}.cg{grid-template-columns:1fr}.grid{gap:5px}.h,.c{min-height:68px;font-size:11px}.c{font-size:26px}.kg{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<h1>Afro <span>Football</span> Games</h1>
+<div class="sub">African &amp; Tunisian stars 🇹🇳 — inspired by football trivia grids</div>
+<div class="tabs"><button id="t1" class="on">Tiki-Taka-Toe</button><button id="t2">Career Path</button><button id="t3">Wordle</button><button id="t4">Connections</button><button id="t5">Who Are Ya?</button><button id="t6">Bingo</button></div>
+<div id="hub"><div class="top"><span class="top-logo">AF</span><span>AFRO<b>FOOTBALL</b>.GAMES</span></div><section class="hero-art"><img src="../../thumbnails/afro-football-players.png" alt="Three fictional African footballers celebrating together in a stadium"><div class="hero-copy"><small>AFRICAN FOOTBALL TRIVIA</small><h1>Know the players.<br>Own the pitch.</h1><p>Six quick games celebrating African and Tunisian football icons, clubs, careers and connections.</p><span class="hero-note">Free to play · No sign-up</span></div></section><h2>Pick your challenge</h2><div class="st"><div><small>Wins</small><b id="sw">0</b></div><div class="pl" id="sp"></div><div><small>Losses</small><b id="sl">0</b></div></div><div class="cg" id="cards"></div><h3>Play together</h3><div class="cg" id="multi"></div><p class="game-foot">Player and club names are used for identification. Artwork features fictional players.</p></div>
+<div id="back" hidden><button id="bk">All games</button></div>
+<div id="g1"><div class="grid" id="board"></div>
+<div id="msg"></div>
+<div class="row"><input id="in" list="pl" placeholder="Pick a square, then type a player…" autocomplete="off"><button class="pri" id="go">OK</button></div>
+<button id="nw">New grid</button></div>
+<div id="g2" hidden><div class="sub">Guess the player from his clubs, in career order.</div><div class="chips" id="chips"></div><div id="msg2"></div>
+<div class="row"><input id="in2" list="pl" placeholder="Player name…" autocomplete="off"><button class="pri" id="go2">Guess</button></div>
+<button id="nw2">Next player</button></div>
+<div id="g3" hidden><div class="sub" id="wh"></div><div id="wb"></div><div id="wm"></div><div class="row"><input id="in3" placeholder="Guess the surname…" autocomplete="off"><button class="pri" id="go3">Guess</button></div><button id="nw3">New word</button></div>
+<div id="g4" hidden><div class="sub">Find four groups of four players.</div><div id="sv"></div><div class="kg" id="kg"></div><div id="m4" style="min-height:24px;font-weight:600;margin:8px 0"></div><div class="row"><button class="pri" id="go4">Submit</button><button id="sh4">Shuffle</button><button id="nw4">Restart</button></div></div>
+<div id="g5" hidden><div class="sub">Clues unlock with every wrong guess.</div><div class="chips" id="ch5"></div><div id="m5" style="min-height:24px;font-weight:600"></div><div class="row"><input id="in5" list="pl" placeholder="Who is it?" autocomplete="off"><button class="pri" id="go5">Guess</button></div><button id="nw5">Next player</button></div>
+<div id="g6" hidden><div class="sub">Fill the card in as few turns as possible — every guess costs a turn. <b id="bt"></b></div><div class="bg3" id="bg"></div><div id="m6" style="min-height:24px;font-weight:600;margin:8px 0"></div><div class="row"><input id="in6" list="pl" placeholder="Player name…" autocomplete="off"><button class="pri" id="go6">OK</button></div><button id="nw6">New card</button></div>
+<datalist id="pl"></datalist>
+<script>
+const D=`Salah|Egypt|Basel,Chelsea,Fiorentina,Roma,Liverpool
+Mané|Senegal|Metz,Salzburg,Southampton,Liverpool,Bayern,Al-Nassr
+Drogba|Ivory Coast|Guingamp,Marseille,Chelsea,Galatasaray
+Eto’o|Cameroon|Real Madrid,Mallorca,Barcelona,Inter,Chelsea,Everton
+Mahrez|Algeria|Leicester,Man City,Al-Ahli
+Yaya Touré|Ivory Coast|Barcelona,Man City,Monaco,Olympiacos
+Hakimi|Morocco|Real Madrid,Dortmund,Inter,PSG
+Osimhen|Nigeria|Wolfsburg,Lille,Napoli,Galatasaray
+Koulibaly|Senegal|Metz,Genk,Napoli,Chelsea,Al-Hilal
+Aubameyang|Gabon|Milan,Saint-Étienne,Dortmund,Arsenal,Barcelona,Chelsea,Marseille
+Partey|Ghana|Atlético,Arsenal
+Okocha|Nigeria|Frankfurt,Fenerbahçe,PSG,Bolton
+Kanu|Nigeria|Ajax,Inter,Arsenal,West Brom,Portsmouth
+Weah|Liberia|Monaco,PSG,Milan,Chelsea,Man City,Marseille
+Édouard Mendy|Senegal|Rennes,Chelsea,Al-Ahli
+Keïta|Guinea|Salzburg,Leipzig,Liverpool,Bremen
+Essien|Ghana|Lyon,Chelsea,Real Madrid,Milan
+Muntari|Ghana|Udinese,Portsmouth,Inter,Milan
+Khazri|Tunisia|Bordeaux,Sunderland,Rennes,Saint-Étienne,Montpellier
+Skhiri|Tunisia|Montpellier,Köln,Frankfurt
+Hannibal Mejbri|Tunisia|Man United,Birmingham,Burnley,Sevilla
+Hatem Trabelsi|Tunisia|Ajax,Man City,Auxerre
+Radhi Jaïdi|Tunisia|Espérance,Bolton,Birmingham
+Ferjani Sassi|Tunisia|Espérance,Zamalek,Al-Duhail
+Ben Romdhane|Tunisia|Espérance,Al Ahly
+Demba Ba|Senegal|Hoffenheim,West Ham,Newcastle,Chelsea,Beşiktaş
+Mohamed Elneny|Egypt|Basel,Arsenal,Beşiktaş
+Mido|Egypt|Ajax,Marseille,Roma,Tottenham,Middlesbrough
+Mohamed Zidan|Egypt|Werder Bremen,Mainz,Dortmund,Hamburg
+Ahmed Elmohamady|Egypt|Sunderland,Hull,Aston Villa
+Omar Marmoush|Egypt|Wolfsburg,St Pauli,Stuttgart,Frankfurt,Man City
+Islam Slimani|Algeria|Sporting,Leicester,Newcastle,Monaco,Fenerbahçe,Lyon
+Ismaël Bennacer|Algeria|Arsenal,Empoli,Milan,Marseille
+Sofiane Feghouli|Algeria|Valencia,West Ham,Galatasaray,Fenerbahçe
+Aïssa Mandi|Algeria|Reims,Betis,Villarreal,Lille
+Hakim Ziyech|Morocco|Heerenveen,Twente,Ajax,Chelsea,Galatasaray
+Noussair Mazraoui|Morocco|Ajax,Bayern,Man United
+Youssef En-Nesyri|Morocco|Málaga,Leganés,Sevilla,Fenerbahçe
+Sofyan Amrabat|Morocco|Utrecht,Feyenoord,Fiorentina,Man United,Fenerbahçe
+Nayef Aguerd|Morocco|Dijon,Rennes,West Ham,Real Sociedad
+Medhi Benatia|Morocco|Udinese,Roma,Bayern,Juventus
+Younès Belhanda|Morocco|Montpellier,Schalke,Galatasaray,Nice
+Marouane Chamakh|Morocco|Bordeaux,Arsenal,West Ham,Crystal Palace
+Yassine Bounou|Morocco|Girona,Sevilla,Al-Hilal
+Hassan Kachloul|Morocco|Metz,Southampton,Aston Villa,Wolves
+Mustapha Hadji|Morocco|Sporting,Deportivo,Coventry,Aston Villa
+Brahim Díaz|Morocco|Man City,Real Madrid,Milan
+El Hadji Diouf|Senegal|Lens,Liverpool,Bolton,Sunderland,Blackburn
+Papiss Cissé|Senegal|Metz,Freiburg,Newcastle
+Idrissa Gueye|Senegal|Lille,Aston Villa,Everton,PSG
+Cheikhou Kouyaté|Senegal|Anderlecht,West Ham,Crystal Palace
+Papa Bouba Diop|Senegal|Lens,Fulham,Portsmouth
+Ismaïla Sarr|Senegal|Metz,Rennes,Watford,Marseille,Crystal Palace
+Nicolas Jackson|Senegal|Villarreal,Chelsea
+Didier Zokora|Ivory Coast|Genk,Saint-Étienne,Tottenham,Sevilla
+Wilfried Bony|Ivory Coast|Vitesse,Swansea,Man City
+Gervinho|Ivory Coast|Lille,Arsenal,Roma,Parma
+Salomon Kalou|Ivory Coast|Feyenoord,Chelsea,Lille,Hertha
+Emmanuel Eboué|Ivory Coast|Arsenal,Galatasaray,Sunderland
+Serge Aurier|Ivory Coast|Toulouse,PSG,Tottenham,Villarreal,Nottingham Forest
+Nicolas Pépé|Ivory Coast|Lille,Arsenal,Nice,Trabzonspor
+Franck Kessié|Ivory Coast|Atalanta,Milan,Barcelona,Al-Ahli
+Wilfried Zaha|Ivory Coast|Crystal Palace,Man United,Cardiff,Galatasaray
+Sébastien Haller|Ivory Coast|Auxerre,Utrecht,Frankfurt,West Ham,Ajax,Dortmund
+Cheick Tioté|Ivory Coast|Anderlecht,Twente,Newcastle
+Ibrahim Sangaré|Ivory Coast|Toulouse,PSV,Nottingham Forest
+Amad Diallo|Ivory Coast|Atalanta,Man United,Sunderland
+Eric Bailly|Ivory Coast|Espanyol,Villarreal,Man United,Marseille
+Rigobert Song|Cameroon|Metz,Liverpool,West Ham,Galatasaray
+Eric Choupo-Moting|Cameroon|Hamburg,Mainz,Schalke,Stoke,PSG,Bayern
+André Onana|Cameroon|Ajax,Inter,Man United
+Vincent Aboubakar|Cameroon|Lorient,Porto,Beşiktaş,Al-Nassr
+Benoît Assou-Ekotto|Cameroon|Lens,Tottenham,QPR
+Geremi|Cameroon|Real Madrid,Middlesbrough,Chelsea,Newcastle
+Karl Toko Ekambi|Cameroon|Angers,Villarreal,Rennes,Lyon
+Joël Matip|Cameroon|Schalke,Liverpool
+Nicolas N’Koulou|Cameroon|Monaco,Marseille,Lyon,Torino
+Roger Milla|Cameroon|Valenciennes,Monaco,Saint-Étienne,Montpellier
+John Obi Mikel|Nigeria|Chelsea,Middlesbrough,Trabzonspor
+Ahmed Musa|Nigeria|Leicester,Al-Nassr
+Kelechi Iheanacho|Nigeria|Man City,Leicester,Sevilla
+Wilfred Ndidi|Nigeria|Genk,Leicester,Beşiktaş
+Alex Iwobi|Nigeria|Arsenal,Everton,Fulham
+Victor Moses|Nigeria|Crystal Palace,Wigan,Liverpool,Chelsea,Inter
+Ademola Lookman|Nigeria|Charlton,Everton,Leicester,Leipzig,Fulham,Atalanta
+Taiwo Awoniyi|Nigeria|Liverpool,Mainz,Union Berlin,Nottingham Forest
+Obafemi Martins|Nigeria|Inter,Newcastle,Wolfsburg,Birmingham
+Yakubu|Nigeria|Portsmouth,Middlesbrough,Everton,Blackburn
+Finidi George|Nigeria|Ajax,Betis,Ipswich
+Celestine Babayaro|Nigeria|Anderlecht,Chelsea,Newcastle
+Victor Boniface|Nigeria|Union SG,Leverkusen
+Asamoah Gyan|Ghana|Udinese,Rennes,Sunderland
+André Ayew|Ghana|Marseille,Swansea,West Ham,Fenerbahçe,Nottingham Forest
+Kevin-Prince Boateng|Ghana|Tottenham,Dortmund,Portsmouth,Milan,Schalke,Barcelona,Frankfurt
+Mohammed Kudus|Ghana|Ajax,West Ham,Tottenham
+Abedi Pele|Ghana|Marseille,Lille,Lyon,Torino
+Tariq Lamptey|Ghana|Chelsea,Brighton,Fiorentina
+Frédéric Kanouté|Mali|Lyon,West Ham,Tottenham,Sevilla
+Yves Bissouma|Mali|Lille,Brighton,Tottenham
+Mahamadou Diarra|Mali|Lyon,Real Madrid,Monaco
+Serhou Guirassy|Guinea|Auxerre,Rennes,Köln,Stuttgart,Dortmund
+Yoane Wissa|DR Congo|Lorient,Brentford,Newcastle
+Cédric Bakambu|DR Congo|Villarreal,Marseille,Betis
+Chancel Mbemba|DR Congo|Anderlecht,Newcastle,Porto,Marseille,Lille
+Benni McCarthy|South Africa|Ajax,Porto,Blackburn,West Ham
+Steven Pienaar|South Africa|Ajax,Dortmund,Everton,Tottenham
+Percy Tau|South Africa|Club Brugge,Brighton,Union SG,Al Ahly
+Emmanuel Adebayor|Togo|Metz,Monaco,Arsenal,Man City,Real Madrid,Tottenham,Crystal Palace
+Youssef Msakni|Tunisia|Espérance,Al-Duhail,Al Arabi`;
+const P=D.split("\n").map(l=>{const[a,b,c]=l.split("|");return{name:a,n:b,c:c.split(",")}});
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const $=i=>document.getElementById(i);
+$("pl").innerHTML=P.map(p=>`<option value="${p.name}">`).join("");
+const find=v=>{const k=norm(v);if(!k)return;return P.find(p=>norm(p.name)==k)||P.find(p=>norm(p.name.split(" ").pop())==k)};
+const fits=(p,r)=>r.t=="c"?p.c.includes(r.v):p.n==r.v;
+const clubs=[...new Set(P.flatMap(p=>p.c))],nats=[...new Set(P.map(p=>p.n))];
+const shuffled=a=>{const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
+const pick=(a,k)=>shuffled(a).slice(0,k);
+const initials=n=>n.split(/[\s-]+/).filter(Boolean).map(x=>x[0]).join("").slice(0,3).toUpperCase();
+const mark=n=>`<i class="club-mark" aria-hidden="true">${initials(n)}</i>`;
+let cols,rows,cells,turn,sel,over;
+function newGrid(){
+ for(let i=0;i<4000;i++){
+  cols=pick(clubs,3).map(v=>({t:"c",v}));
+  const pool=[...nats.map(v=>({t:"n",v})),...clubs.filter(c=>!cols.some(x=>x.v==c)).map(v=>({t:"c",v}))];
+  rows=pick(pool,3);
+  if(i<2500&&!rows.some(r=>r.v=="Tunisia")){rows[0]={t:"n",v:"Tunisia"}}
+  if(rows.every(r=>cols.every(c=>P.some(p=>fits(p,r)&&fits(p,c)))))break}
+ cells=Array(9).fill(null);turn="X";sel=null;over=false;$("msg").textContent="X starts — tap a square.";draw()}
+function draw(){
+ let h='<div></div>'+cols.map(c=>`<div class="h">${mark(c.v)}<span>${c.v}</span></div>`).join("");
+ rows.forEach((r,i)=>{h+=`<div class="h n"><span>${fl(r.v)}</span><span>${r.v}</span></div>`;
+  for(let j=0;j<3;j++){const k=i*3+j,x=cells[k];h+=`<button type="button" class="c ${sel===k?"sel":""}" data-k="${k}" aria-label="${x?`${x.m}, ${x.p}`:`Choose ${r.v} and ${cols[j].v}`}">${x?`<span class="${x.m}">${x.m}<small>${x.p}</small></span>`:""}</button>`}});
+ $("board").innerHTML=h}
+$("board").onclick=e=>{const c=e.target.closest(".c");if(!c||over)return;const k=+c.dataset.k;if(cells[k])return;sel=k;draw();$("in").focus()};
+function play(){
+ if(over)return;if(sel===null){$("msg").textContent="Tap a square first.";return}
+ const p=find($("in").value);$("in").value="";
+ const r=rows[Math.floor(sel/3)],c=cols[sel%3];
+ const used=cells.some(x=>x&&x.p==p?.name);
+ if(p&&!used&&fits(p,r)&&fits(p,c)){cells[sel]={m:turn,p:p.name};sel=null;
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  if(L.some(l=>l.every(i=>cells[i]?.m==turn))){over=true;$("msg").textContent=`🏆 ${turn} wins!`}
+  else if(cells.every(Boolean)){over=true;$("msg").textContent="Draw!"}
+  else{turn=turn=="X"?"O":"X";$("msg").textContent=`${turn}’s turn.`}}
+ else{$("msg").textContent=(p?(used?"Already used. ":"Doesn’t fit. "):"Unknown player. ")+`Turn lost — ${turn=="X"?"O":"X"}’s turn.`;turn=turn=="X"?"O":"X";sel=null}
+ draw()}
+$("go").onclick=play;$("in").onkeydown=e=>{if(e.key=="Enter")play()};$("nw").onclick=newGrid;
+let tgt,shown,tries,done;
+function newCareer(){tgt=P[Math.floor(Math.random()*P.length)];shown=2;tries=0;done=false;$("msg2").textContent="";rc()}
+function rc(){$("chips").innerHTML=tgt.c.slice(0,shown).map((c,i)=>`<span class="chip"><b>${i+1}</b>${mark(c)} ${c}</span>`).join("")+(shown<tgt.c.length?`<span class="chip">…</span>`:"")}
+function guess(){
+ if(done)return;const p=find($("in2").value);$("in2").value="";
+ if(p&&p===tgt){done=true;shown=tgt.c.length;rc();$("msg2").textContent=`✅ ${tgt.name} (${fl(tgt.n)} ${tgt.n})`;return}
+ tries++;if(shown<tgt.c.length)shown++;rc();
+ if(tries>=5){done=true;$("msg2").textContent=`❌ It was ${tgt.name}.`}
+ else $("msg2").textContent=`Nope — ${5-tries} left.`+(tries>=2?` Nation: ${tgt.n}.`:"")}
+$("go2").onclick=guess;$("in2").onkeydown=e=>{if(e.key=="Enter")guess()};$("nw2").onclick=newCareer;
+const T=["g1","g2","g3","g4","g5","g6"];function openG(i){T.forEach((x,j)=>$(x).hidden=j!=i);$("hub").hidden=true;$("back").hidden=false;scrollTo(0,0)}function hubShow(){T.forEach(x=>$(x).hidden=true);$("hub").hidden=false;$("back").hidden=true}T.forEach((g,i)=>{$("t"+(i+1)).onclick=()=>T.forEach((x,j)=>{$(x).hidden=j!=i;$("t"+(j+1)).className=j==i?"on":""})});
+
+const FL={};
+[["🇪🇬","Egypt,Al Ahly,Zamalek"],["🇸🇳","Senegal"],["🇨🇮","Ivory Coast"],["🇨🇲","Cameroon"],["🇩🇿","Algeria"],["🇲🇦","Morocco"],["🇳🇬","Nigeria"],["🇬🇭","Ghana"],["🇹🇳","Tunisia,Espérance"],["🇬🇦","Gabon"],["🇱🇷","Liberia"],["🇬🇳","Guinea"],["🇲🇱","Mali"],["🇨🇩","DR Congo"],["🇿🇦","South Africa"],["🇹🇬","Togo"],
+["🇬🇧","Chelsea,Liverpool,Arsenal,Man City,Man United,Everton,Leicester,Southampton,Bolton,Birmingham,Portsmouth,Sunderland,West Brom,Newcastle,West Ham,Tottenham,Crystal Palace,Middlesbrough,Hull,Aston Villa,Wigan,Blackburn,Fulham,Swansea,Cardiff,Stoke,QPR,Wolves,Brentford,Brighton,Nottingham Forest,Charlton,Ipswich,Watford"],
+["🇫🇷","Marseille,PSG,Monaco,Metz,Rennes,Montpellier,Saint-Étienne,Lille,Lyon,Bordeaux,Guingamp,Auxerre,Lorient,Nice,Toulouse,Lens,Reims,Angers,Dijon,Valenciennes"],
+["🇮🇹","Inter,Milan,Napoli,Roma,Fiorentina,Udinese,Juventus,Atalanta,Parma,Empoli,Torino"],
+["🇪🇸","Real Madrid,Barcelona,Atlético,Betis,Sevilla,Villarreal,Mallorca,Valencia,Girona,Málaga,Leganés,Espanyol,Real Sociedad,Deportivo"],
+["🇩🇪","Bayern,Dortmund,Frankfurt,Köln,Leipzig,Wolfsburg,Mainz,Schalke,Hamburg,Bremen,Werder Bremen,Hertha,Stuttgart,Leverkusen,Union Berlin,Freiburg,St Pauli,Hoffenheim"],
+["🇳🇱","Ajax,PSV,Feyenoord,Utrecht,Twente,Heerenveen,Vitesse"],["🇧🇪","Genk,Anderlecht,Club Brugge,Union SG"],["🇵🇹","Porto,Sporting"],["🇹🇷","Galatasaray,Fenerbahçe,Beşiktaş,Trabzonspor"],["🇨🇭","Basel"],["🇦🇹","Salzburg"],["🇬🇷","Olympiacos"],["🇸🇦","Al-Nassr,Al-Hilal,Al-Ahli"],["🇶🇦","Al-Duhail,Al Arabi"]].forEach(([f,s])=>s.split(",").forEach(n=>FL[n]=f));
+const fl=n=>FL[n]||"⚽";
+const last=p=>norm(p.name.split(" ").pop());
+let wt,wg,wn;
+function fb(g,t){const r=Array(g.length).fill("x"),u=t.split("");for(let i=0;i<g.length;i++)if(g[i]==t[i]){r[i]="g";u[i]=null}for(let i=0;i<g.length;i++)if(r[i]=="x"){const k=u.indexOf(g[i]);if(k>-1){r[i]="y";u[k]=null}}return r}
+function newW(){const L=P.filter(p=>last(p).length>=5&&last(p).length<=6);wn=L[Math.floor(Math.random()*L.length)];wt=last(wn);wg=[];$("wm").textContent="";wd()}
+function wd(){$("wh").textContent=`${wt.length} letters · nation: ${fl(wn.n)} ${wn.n} · 6 tries`;$("wb").innerHTML=wg.map(g=>{const f=fb(g,wt);return `<div class="w">${[...g].map((c,i)=>`<i class="${f[i]}">${c}</i>`).join("")}</div>`}).join("")}
+function wguess(){const g=norm($("in3").value);$("in3").value="";if(wg.length>=6||wg.at(-1)==wt)return;if(g.length!=wt.length){$("wm").textContent=`Need ${wt.length} letters.`;return}wg.push(g);wd();$("wm").textContent=g==wt?`✅ ${wn.name}!`:wg.length>=6?`❌ It was ${wn.name}.`:""}
+$("go3").onclick=wguess;$("in3").onkeydown=e=>{if(e.key=="Enter")wguess()};$("nw3").onclick=newW;
+const CG=[["Senegalese",["Mané","Koulibaly","Édouard Mendy","Demba Ba"]],["Tunisians 🇹🇳",["Khazri","Skhiri","Hannibal Mejbri","Ferjani Sassi"]],["Played for Inter",["Eto’o","Hakimi","Kanu","Muntari"]],["Played for Man City",["Mahrez","Yaya Touré","Hatem Trabelsi","Weah"]]];
+let kl,ks,ksv,km;
+function newK(){kl=shuffled(CG.flatMap(g=>g[1]));ks=[];ksv=[];km=0;$("m4").textContent="";kd()}
+function kd(){$("sv").innerHTML=ksv.map(g=>`<div class="sv"><b>${g[0]}</b><br>${g[1].join(", ")}</div>`).join("");$("kg").innerHTML=kl.map(n=>`<button class="${ks.includes(n)?"s":""}" data-n="${n}">${n}</button>`).join("")}
+$("kg").onclick=e=>{const b=e.target.closest("button");if(!b||km>=4)return;const n=b.dataset.n;ks=ks.includes(n)?ks.filter(x=>x!=n):ks.length<4?[...ks,n]:ks;kd()};
+$("go4").onclick=()=>{if(ks.length!=4||km>=4)return;const g=CG.find(g=>g[1].every(n=>ks.includes(n)));if(g){ksv.push(g);kl=kl.filter(n=>!g[1].includes(n));ks=[];$("m4").textContent=kl.length?"Correct!":"🏆 Solved!"}else{km++;const one=CG.some(g=>g[1].filter(n=>ks.includes(n)).length==3);ks=[];$("m4").textContent=(one?"One away! ":"Wrong. ")+`Mistakes: ${km}/4`;if(km>=4){CG.forEach(g=>{if(!ksv.includes(g))ksv.push(g)});kl=[];$("m4").textContent="❌ Out of tries."}}kd()};
+$("sh4").onclick=()=>{kl=shuffled(kl);kd()};$("nw4").onclick=newK;
+let yt,yl;
+function newY(){yt=P[Math.floor(Math.random()*P.length)];yl=1;$("m5").textContent="";yd()}
+function yd(){const c=[`Nation: ${fl(yt.n)} ${yt.n}`,`${yt.c.length} clubs in his career`,`Initial: ${yt.name[0]}`,`First club: ${fl(yt.c[0])} ${yt.c[0]}`,`Latest club: ${fl(yt.c.at(-1))} ${yt.c.at(-1)}`];$("ch5").innerHTML=c.slice(0,yl).map(x=>`<span class="chip">${x}</span>`).join("")}
+function y5(){if(yl>5)return;const p=find($("in5").value);$("in5").value="";if(p===yt){yl=6;yd();$("ch5").innerHTML+=`<span class="chip">✅ ${yt.name}</span>`;$("m5").textContent="Correct!";return}yl++;yd();$("m5").textContent=yl>5?`❌ It was ${yt.name}.`:"Not him — new clue."}
+$("go5").onclick=y5;$("in5").onkeydown=e=>{if(e.key=="Enter")y5()};$("nw5").onclick=newY;
+let bc,bf,bs,bt,bu;
+const bfit=(p,r)=>r.t=="c"?p.c.includes(r.v):p.n==r.v;
+function newB(){
+ bc=null;
+ for(let attempt=0;attempt<400;attempt++){const chosen=pick(P,9);const c=chosen.map(p=>pick([{t:"n",v:p.n},...p.c.map(v=>({t:"c",v}))],1)[0]);if(attempt<250)c[0]={t:"n",v:"Tunisia"};if(new Set(c.map(r=>r.v)).size===9&&c.every((r,i)=>bfit(chosen[i],r))){bc=c;break}}
+ if(!bc)bc=pick(nats,9).map(v=>({t:"n",v}));
+ bf=Array(9).fill(null);bs=null;bt=0;bu=[];$("m6").textContent="Tap a square, then name a player who fits.";bd()}
+function bd(){$("bg").innerHTML=bc.map((r,i)=>`<button type="button" class="bc ${bf[i]?"f":""} ${bs===i?"sel":""}" data-i="${i}" aria-label="${bf[i]?`${r.v}: ${bf[i]}`:`Choose ${r.v}`}">${r.t==="c"?mark(r.v):`<span style="font-size:20px">${fl(r.v)}</span>`}${r.v}${bf[i]?`<small>${bf[i]}</small>`:""}</button>`).join("");$("bt").textContent=`Turns: ${bt}`}
+$("bg").onclick=e=>{const c=e.target.closest(".bc");if(!c||bf.every(Boolean))return;const i=+c.dataset.i;if(bf[i])return;bs=i;bd();$("in6").focus()};
+function bline(){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return L.some(l=>l.every(i=>bf[i]))?" 🎯 Line!":""}
+function bplay(){if(bs===null){$("m6").textContent="Tap a square first.";return}if(bf.every(Boolean))return;const p=find($("in6").value);$("in6").value="";bt++;
+ if(p&&!bu.includes(p)&&bfit(p,bc[bs])){bf[bs]=p.name;bu.push(p);bs=null;$("m6").textContent=bf.every(Boolean)?`🏆 Card complete in ${bt} turns! (perfect = 9)`:"Square filled!"+bline()}
+ else{$("m6").textContent=p?(bu.includes(p)?"Already used.":"Doesn’t fit."):"Unknown player.";bs=null}bd()}
+$("go6").onclick=bplay;$("in6").onkeydown=e=>{if(e.key=="Enter")bplay()};$("nw6").onclick=newB;
+const GM=[[1,"🧭","Career Path","Guess the player from his clubs","Trending"],[2,"🔤","Wordle","Guess the surname with wordle feedback",""],[3,"🔗","Connections","Find the 4 links between the players",""],[4,"🕵️","Who Are Ya?","Clues unlock with every wrong guess",""],[5,"🎯","Bingo","Complete the card in the least turns","New"],[0,"⭕","Tiki-Taka-Toe","Football trivia x Tic Tac Toe · 2 players",""]];
+const card=g=>`<div class="cd">${g[4]?`<span class="bj">${g[4]}</span>`:""}<div class="th">${g[1]}</div><div class="bd"><h4>${g[2]}</h4><p>${g[3]}</p><button class="pri" data-g="${g[0]}">Play</button></div></div>`;
+$("cards").innerHTML=GM.slice(0,5).map(card).join("");$("multi").innerHTML=card(GM[5]);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)openG(+b.dataset.g)});$("bk").onclick=hubShow;
+let W=0,Ls=0;const PL=new Set;const terminalSeen=Array(6).fill(false);
+try{const s=JSON.parse(localStorage.getItem("afs")||"{}");W=s.w||0;Ls=s.l||0;(s.played||[]).forEach(k=>PL.add(k))}catch(e){}
+function stats(){$("sw").textContent=W;$("sl").textContent=Ls;$("sp").textContent=`${PL.size} / 6 PLAYED`;try{localStorage.setItem("afs",JSON.stringify({w:W,l:Ls,played:[...PL]}))}catch(e){}}
+[["msg",0],["msg2",1],["wm",2],["m4",3],["m5",4],["m6",5]].forEach(([id,k])=>new MutationObserver(()=>{const t=$(id).textContent;const won=t.startsWith("✅")||t.startsWith("🏆"),lost=t.startsWith("❌");if(!won&&!lost){terminalSeen[k]=false;return}if(terminalSeen[k])return;terminalSeen[k]=true;if(won)W++;else Ls++;PL.add(k);stats()}).observe($(id),{childList:true,characterData:true,subtree:true}));
+newGrid();newCareer();newW();newK();newY();newB();hubShow();stats();
+</script></main></body></html>

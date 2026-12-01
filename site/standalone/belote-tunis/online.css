@@ -1,4 +1,6 @@
 .mode-dialog { max-width:460px; }
+#languageSelect { margin-left:12px;border:1px solid #dcb96760;border-radius:8px;padding:8px;background:#09271f;color:#fff;font:inherit;font-size:14px;max-width:110px; }
+#modeLanguage { border:1px solid #dcb96760;border-radius:8px;padding:10px;background:#09271f;color:#fff;font:inherit; }
 .mode-dialog p { line-height:1.6; color:#bed0c8; }
 .mode-choice,.mode-dialog button,#onlineBar button { display:block;width:100%;border:1px solid #dcb96760;border-radius:10px;padding:14px;background:#ffffff0b;color:#fff;font:700 16px inherit;cursor:pointer;margin:10px 0;text-align:left; }
 .mode-choice:hover,.mode-dialog button:hover { background:#ffffff20; }

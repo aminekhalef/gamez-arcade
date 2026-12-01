@@ -12,7 +12,7 @@
 <body>
   <main class="game-shell">
     <header class="topbar">
-      <div class="brand"><div><b>BELOTE</b><small>CLASSIC CARD GAME</small></div></div>
+      <div class="brand"><div><b>BELOTE</b><small>CLASSIC CARD GAME</small></div><select id="languageSelect" aria-label="Game language"><option value="en">English</option><option value="fr">Français</option></select></div>
       <div class="scoreboard" aria-label="Match score">
         <div><small>NOUS</small><strong id="usScore">0</strong></div><i></i><div><small>EUX</small><strong id="themScore">0</strong></div>
       </div>
@@ -59,6 +59,7 @@
   </dialog>
   <dialog id="modeDialog" class="mode-dialog">
     <span class="eyebrow">BELOTE TABLE</span><h2>Belote with company</h2>
+    <label>Language<select id="modeLanguage" aria-label="Game language"><option value="en">English</option><option value="fr">Français</option></select></label>
     <p>Partner up at a four-seat table. First team to 501 wins.</p>
     <button id="soloBtn" class="mode-choice">Play solo <small>You and three computer players</small></button>
     <button id="onlineBtn" class="mode-choice">Play online <small>Private rooms · friends and bots</small></button>

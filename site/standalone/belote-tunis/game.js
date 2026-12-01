@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const tr=window.beloteI18n?.tr ?? (value=>value);
+  const localizePage=window.beloteI18n?.localizePage ?? (()=>{});
   const SUITS = ['♠','♥','♦','♣'];
   const NAMES = ['You','Leïla','Sami','Mehdi'];
   const RANKS = ['7','8','9','J','Q','K','10','A'];
@@ -17,7 +19,7 @@
   const points = (card,trump) => (card.suit===trump?trumpPoints:plainPoints)[card.rank];
   const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
   function tone(freq=420,duration=.06){ if(!state.sound)return; try{const C=window.AudioContext||window.webkitAudioContext; tone.ctx??=new C(); const o=tone.ctx.createOscillator(),g=tone.ctx.createGain(); o.frequency.value=freq;g.gain.setValueAtTime(.035,tone.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,tone.ctx.currentTime+duration);o.connect(g).connect(tone.ctx.destination);o.start();o.stop(tone.ctx.currentTime+duration);}catch{}}
-  function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1500);}
+  function toast(msg){const el=$('toast');el.textContent=tr(msg);el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1500);}
 
   function cardHTML(card){
     const suit = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' }[card.suit];
@@ -53,6 +55,7 @@
     document.querySelectorAll('.seat').forEach(el=>el.classList.toggle('active',Number(el.dataset.player)===state.turn));
     $('turnIndicator').textContent=state.phase==='play'?(state.turn===0?'YOUR TURN':`${NAMES[state.turn].toUpperCase()}'S TURN`):state.phase==='bid'?`${NAMES[state.bidder].toUpperCase()} TO BID`:'';
     renderHand();
+    localizePage();
   }
   function renderHand(){
     const hand=$('hand');hand.innerHTML='';if(!state.hands[0])return;const legal=state.phase==='play'&&state.turn===0?new Set(legalCards(0).map(c=>c.id)):new Set();
@@ -60,7 +63,7 @@
   }
   function renderTrick(){const el=$('trick');el.innerHTML='';state.trick.forEach(({player,card})=>{const c=createCard(card);c.classList.add('played-card',`p${player}`);el.appendChild(c);});}
   function setContract(){ $('contractText').textContent=state.trump?`${NAMES[state.taker]} took ${state.trump} for Team ${team(state.taker)===0?'Nous':'Eux'}`:'Waiting for the deal'; }
-  function actionPrompt(html){$('actionPanel').innerHTML=html;}
+  function actionPrompt(html){$('actionPanel').innerHTML=html;localizePage();}
 
   async function deal(){
     state.phase='deal';state.trump=null;state.taker=null;state.trick=[];state.tricks=[0,0];state.raw=[0,0];state.belote=[0,0];state.hands=[[],[],[],[]];state.deck=shuffle(makeDeck());
@@ -125,6 +128,6 @@
     $('nextBtn').onclick=()=>{if(winner){state.scores=[0,0];state.round=1;}else state.round++;state.dealer=(state.dealer+1)%4;deal();};
   }
   $('rulesBtn').onclick=()=>$('rulesDialog').showModal();document.querySelector('#rulesDialog .close').onclick=()=>$('rulesDialog').close();
-  $('soundBtn').onclick=()=>{state.sound=!state.sound;$('soundBtn').textContent=state.sound?'Sound on':'Sound off';};
+  $('soundBtn').onclick=()=>{state.sound=!state.sound;$('soundBtn').textContent=tr(state.sound?'Sound on':'Sound off');};
   deal();
 })();
